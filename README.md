@@ -9,7 +9,7 @@ Evaluates telecom subscriber contract, billing, and service features using a thr
 - **Task Type**: `classification`
 - **Target Output**: `Customer Churn Risk Verdict`
 - **Model / Framework**: scikit-learn / Trained Machine Learning Model
-- **Model Artifact**: `telco_churn.joblib`
+- **Model Artifact**: `telco_churn.joblib` *(placeholder file — replace with your trained model artifact)*
 - **Configured Input Features**: 19 (`gender`, `SeniorCitizen`, `Partner`, `Dependents`, `tenure`, `PhoneService`, `MultipleLines`, `InternetService`, `OnlineSecurity`, `OnlineBackup`, `DeviceProtection`, `TechSupport`, `StreamingTV`, `StreamingMovies`, `Contract`, `PaperlessBilling`, `PaymentMethod`, `MonthlyCharges`, `TotalCharges`)
 - **Target Classes**: `0` (Retained Customer), `1` (High Churn Risk)
 
@@ -23,7 +23,7 @@ The FastAPI backend (`app.py`) loads `telco_churn.joblib` at startup, serves the
 | `templates/index.html` | Primary multi-page web UI served by `app.py` at `/`. |
 | `index.html` | Standalone copy of the web UI at repo root (fallback for `app.py`; calls `http://localhost:8000/predict` if opened directly). |
 | `app_streamlit.py` | Alternative Streamlit web app for interactive local inference. |
-| `telco_churn.joblib` | Serialized trained model artifact loaded by the backend at startup. |
+| `telco_churn.joblib` | Placeholder artifact file — replace with your trained model file before live inference. |
 | `sample_request.json` | Example JSON request payload matching the configured input schema. |
 | `requirements.txt` | Python dependencies (including `scikit-learn==1.6.1`) for local and cloud environments. |
 | `start.py` | Cross-platform launcher (Windows/macOS/Linux): creates `.venv`, installs `requirements.txt` (hash-cached in `.deps_installed`), starts Uvicorn on `127.0.0.1:8000`, and opens the browser. |
@@ -189,6 +189,7 @@ Evaluates a list of records wrapped in `{"instances": [...]}` (`BatchPredictionI
 
 - **Python & Package Versions**: `start.py` requires Python 3.9+. `render.yaml` targets Python `3.11.9` and `requirements.txt` pins `scikit-learn==1.6.1`. Loading pickled/`joblib` models across mismatched major/minor `scikit-learn` or `numpy` versions can fail at startup.
 - **Model Artifact Path**: `app.py` resolves the artifact relative to its own directory using `MODEL_FILENAME` (defaulting to `telco_churn.joblib`). If the file is missing or cannot be deserialized, `GET /health` returns HTTP `503` and `POST /predict` returns an explicit HTTP error rather than fabricating predictions.
+- **Placeholder Artifact**: The exported `telco_churn.joblib` is a text placeholder because no binary model file was attached at export time. Replace it with your trained model binary before running live inference.
 - **Input Handling**: Missing fields in incoming JSON requests fall back to the configured schema defaults in `app.py`, and boolean fields coerce common string/numeric values (`true`/`false`/`1`/`0`/`yes`/`no`). Custom Pandas preprocessing code is executed on the input DataFrame before prediction.
 - **Standalone `index.html`**: Opening `index.html` directly via `file://` sends inference requests to `http://localhost:8000/predict`, so the FastAPI server must be running for predictions to work.
 - **Production Hardening**: This package does not include authentication, rate limiting, or database persistence. Place it behind a reverse proxy or API gateway if exposing it publicly.

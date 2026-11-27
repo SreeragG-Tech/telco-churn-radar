@@ -333,23 +333,23 @@ with tab_analyzer:
             st.rerun()
         
     with st.form("analyzer_form"):
-        val_gender = st.text_input("Gender", value=st.session_state.get("gender", ""), placeholder="Enter Gender...")
-        val_SeniorCitizen = st.text_input("Senior Citizen (0 or 1)", value=st.session_state.get("SeniorCitizen", ""), placeholder="Enter Senior Citizen (0 or 1)...")
-        val_Partner = st.text_input("Partner", value=st.session_state.get("Partner", ""), placeholder="Enter Partner...")
-        val_Dependents = st.text_input("Dependents", value=st.session_state.get("Dependents", ""), placeholder="Enter Dependents...")
+        val_gender = st.selectbox("Gender", options=["Female","Male"])
+        val_SeniorCitizen = st.selectbox("Senior Citizen (0 or 1)", options=["0","1"])
+        val_Partner = st.selectbox("Partner", options=["Yes","No"])
+        val_Dependents = st.selectbox("Dependents", options=["Yes","No"])
         val_tenure = st.number_input("Tenure (months)", value=st.session_state.get("tenure", 0), step=1)
-        val_PhoneService = st.text_input("Phone Service", value=st.session_state.get("PhoneService", ""), placeholder="Enter Phone Service...")
-        val_MultipleLines = st.text_input("Multiple Lines", value=st.session_state.get("MultipleLines", ""), placeholder="Enter Multiple Lines...")
-        val_InternetService = st.text_input("Internet Service", value=st.session_state.get("InternetService", ""), placeholder="Enter Internet Service...")
-        val_OnlineSecurity = st.text_input("Online Security", value=st.session_state.get("OnlineSecurity", ""), placeholder="Enter Online Security...")
-        val_OnlineBackup = st.text_input("Online Backup", value=st.session_state.get("OnlineBackup", ""), placeholder="Enter Online Backup...")
-        val_DeviceProtection = st.text_input("Device Protection", value=st.session_state.get("DeviceProtection", ""), placeholder="Enter Device Protection...")
-        val_TechSupport = st.text_input("Tech Support", value=st.session_state.get("TechSupport", ""), placeholder="Enter Tech Support...")
-        val_StreamingTV = st.text_input("Streaming TV", value=st.session_state.get("StreamingTV", ""), placeholder="Enter Streaming TV...")
-        val_StreamingMovies = st.text_input("Streaming Movies", value=st.session_state.get("StreamingMovies", ""), placeholder="Enter Streaming Movies...")
-        val_Contract = st.text_input("Contract", value=st.session_state.get("Contract", ""), placeholder="Enter Contract...")
-        val_PaperlessBilling = st.text_input("Paperless Billing", value=st.session_state.get("PaperlessBilling", ""), placeholder="Enter Paperless Billing...")
-        val_PaymentMethod = st.text_input("Payment Method", value=st.session_state.get("PaymentMethod", ""), placeholder="Enter Payment Method...")
+        val_PhoneService = st.selectbox("Phone Service", options=["Yes","No"])
+        val_MultipleLines = st.selectbox("Multiple Lines", options=["No","Yes","No phone service"])
+        val_InternetService = st.selectbox("Internet Service", options=["DSL","Fiber optic","No"])
+        val_OnlineSecurity = st.selectbox("Online Security", options=["No","Yes","No internet service"])
+        val_OnlineBackup = st.selectbox("Online Backup", options=["No","Yes","No internet service"])
+        val_DeviceProtection = st.selectbox("Device Protection", options=["No","Yes","No internet service"])
+        val_TechSupport = st.selectbox("Tech Support", options=["No","Yes","No internet service"])
+        val_StreamingTV = st.selectbox("Streaming TV", options=["No","Yes","No internet service"])
+        val_StreamingMovies = st.selectbox("Streaming Movies", options=["No","Yes","No internet service"])
+        val_Contract = st.selectbox("Contract", options=["Month-to-month","One year","Two year"])
+        val_PaperlessBilling = st.selectbox("Paperless Billing", options=["Yes","No"])
+        val_PaymentMethod = st.selectbox("Payment Method", options=["Electronic check","Mailed check","Bank transfer (automatic)","Credit card (automatic)"])
         val_MonthlyCharges = st.number_input("Monthly Charges", value=st.session_state.get("MonthlyCharges", 0), step=1)
         val_TotalCharges = st.text_input("Total Charges", value=st.session_state.get("TotalCharges", ""), placeholder="Enter Total Charges...")
         submit_btn = st.form_submit_button("Run Analysis & View Result", type="primary")
@@ -384,6 +384,14 @@ with tab_result:
         # Drop the target label column if it exists in the incoming payload
         if 'Churn' in input_df.columns:
             input_df = input_df.drop(columns=['Churn'], errors='ignore')
+
+        # The uploaded model expects these additional columns. 
+        # WARNING: To maintain your original model's accuracy, you MUST paste the exact Pandas/Regex feature engineering logic from your Jupyter Notebook here. Using dummy values like 0 will degrade model predictions.
+        # Please provide the pandas logic to generate them:
+        input_df['subclass'] = 0  # TODO: Paste exact notebook logic for subclass
+        input_df['O8'] = 0  # TODO: Paste exact notebook logic for O8
+        input_df['allow_mmap'] = 0  # TODO: Paste exact notebook logic for allow_mmap
+        input_df['numpy_array_alignment_bytes'] = 0  # TODO: Paste exact notebook logic for numpy_array_alignment_bytes
         if 'input_df' in locals() and input_df is not None and id(input_df) != _initial_df_id:
             input_data = input_df
         elif 'df' in locals() and df is not None and id(df) != _initial_df_id:
