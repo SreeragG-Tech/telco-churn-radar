@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telco Churn Radar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+      :root {
+        --accent-color: #0ea5e9;
+        --accent-vibrant: #48bbee;
+        --accent-light: #87d2f4;
+        --accent-deep: #0b87bf;
+        --accent-rgb: 14, 165, 233;
+        --accent-sec-rgb: 14, 48, 233;
+        --card-opacity: 0.10;
+        --card-bg-alpha: 0.092;
+        --card-sub-bg-alpha: 0.100;
+        --card-brightness: 0.70;
+        --card-blur: 18px;
+        --card-tint-rgb: 14, 165, 233;
+        --card-tint-sec-rgb: 14, 48, 233;
+        --card-border-alpha: 0.140;
+        --card-glow-alpha: 0.000;
+        --card-wash-alpha: 0.030;
+        --card-wash-sec-alpha: 0.020;
+      }
+      ::selection { background-color: var(--accent-color); color: #ffffff; }
+      .bg-accent { background-color: var(--accent-color); }
+      .bg-accent-vibrant { background-color: var(--accent-vibrant); }
+      .text-accent { color: var(--accent-color); }
+      .text-accent-light { color: var(--accent-light); }
+      .text-accent-vibrant { color: var(--accent-vibrant); }
+      .border-accent { border-color: var(--accent-color); }
+      .bg-accent-soft { background-color: rgba(var(--accent-rgb), 0.16); }
+      .border-accent-soft { border-color: rgba(var(--accent-rgb), 0.42); }
+      .accent-glow-btn { box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.34); }
+      .accent-card-frame {
+        background: linear-gradient(135deg, rgba(var(--card-tint-rgb, var(--accent-rgb)), 0.46), rgba(148, 163, 184, 0.2), rgba(var(--card-tint-sec-rgb, var(--accent-sec-rgb)), 0.34));
+      }
+      .nav-tab-active {
+        color: #ffffff !important;
+        background-color: rgba(var(--accent-rgb), 0.22);
+        border: 1px solid rgba(var(--accent-rgb), 0.55);
+        box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.22);
+      }
+      .chip-accent-hover:hover {
+        border-color: rgba(var(--accent-rgb), 0.58);
+        background-color: rgba(var(--accent-rgb), 0.14);
+      }
+      .focus-accent:focus {
+        outline: none;
+        border-color: var(--accent-color) !important;
+        box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.32);
+      }
+      .checkbox-accent {
+        accent-color: var(--accent-color);
+      }
+      /* Global Frosted Glassmorphism & Card Appearance Engine (Templates 1, 2 & 3) */
+      .cinematic-glass {
+        background: linear-gradient(
+          135deg,
+          rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-wash-alpha, 0.12)) 0%,
+          rgba(8, 10, 22, var(--card-bg-alpha, 0.78)) 52%,
+          rgba(var(--card-tint-sec-rgb, var(--accent-sec-rgb)), var(--card-wash-sec-alpha, 0.10)) 100%
+        );
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-border-alpha, 0.36));
+        box-shadow:
+          0 20px 50px -18px rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-glow-alpha, 0.28)),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+      }
+      .cinematic-hero-card {
+        background: linear-gradient(
+          135deg,
+          rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-wash-alpha, 0.12) + 0.03)) 0%,
+          rgba(7, 9, 20, var(--card-bg-alpha, 0.80)) 50%,
+          rgba(var(--card-tint-sec-rgb, var(--accent-sec-rgb)), calc(var(--card-wash-sec-alpha, 0.10) + 0.03)) 100%
+        );
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-border-alpha, 0.36) + 0.06));
+        box-shadow:
+          0 28px 64px -20px rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-glow-alpha, 0.34)),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+      }
+      .cinematic-subcard {
+        background: linear-gradient(
+          135deg,
+          rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-wash-alpha, 0.12) * 0.4)) 0%,
+          rgba(5, 7, 17, var(--card-sub-bg-alpha, 0.76)) 100%
+        );
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-border-alpha, 0.34) * 0.78));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(calc(var(--card-blur, 20px) * 0.7)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(calc(var(--card-blur, 20px) * 0.7)) brightness(var(--card-brightness, 1));
+      }
+      .mf-visual-card {
+        background: linear-gradient(
+          135deg,
+          rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-wash-alpha, 0.10) * 0.65)) 0%,
+          rgba(7, 19, 30, var(--card-bg-alpha, 0.86)) 55%,
+          rgba(4, 13, 22, var(--card-bg-alpha, 0.90)) 100%
+        );
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-border-alpha, 0.34));
+        box-shadow:
+          0 18px 42px -18px rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-glow-alpha, 0.24)),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(var(--card-blur, 20px)) brightness(var(--card-brightness, 1));
+      }
+      .mf-visual-subcard {
+        background: rgba(4, 13, 22, var(--card-sub-bg-alpha, 0.84));
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-border-alpha, 0.32) * 0.75));
+        backdrop-filter: blur(calc(var(--card-blur, 20px) * 0.65)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(calc(var(--card-blur, 20px) * 0.65)) brightness(var(--card-brightness, 1));
+      }
+      .mf-tech-card {
+        background: linear-gradient(
+          180deg,
+          rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-wash-alpha, 0.08) * 0.55)) 0%,
+          rgba(11, 17, 32, var(--card-bg-alpha, 0.88)) 100%
+        );
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-border-alpha, 0.28));
+        box-shadow:
+          0 16px 40px -18px rgba(var(--card-tint-rgb, var(--accent-rgb)), var(--card-glow-alpha, 0.24)),
+          inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(var(--card-blur, 18px)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(var(--card-blur, 18px)) brightness(var(--card-brightness, 1));
+      }
+      .mf-tech-subcard {
+        background: rgba(6, 11, 23, var(--card-sub-bg-alpha, 0.84));
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), calc(var(--card-border-alpha, 0.28) * 0.7));
+        backdrop-filter: blur(calc(var(--card-blur, 18px) * 0.6)) brightness(var(--card-brightness, 1));
+        -webkit-backdrop-filter: blur(calc(var(--card-blur, 18px) * 0.6)) brightness(var(--card-brightness, 1));
+      }
+      .cinematic-input {
+        background: rgba(5, 7, 17, 0.84);
+        border: 1px solid rgba(var(--card-tint-rgb, var(--accent-rgb)), 0.34);
+      }
+      .cinematic-gradient-btn {
+        background: linear-gradient(90deg, var(--accent-color), rgb(var(--accent-sec-rgb)));
+        box-shadow: 0 12px 28px -6px rgba(var(--accent-rgb), 0.65);
+      }
+      .cinematic-gradient-bar {
+        background: linear-gradient(90deg, var(--accent-color), var(--accent-light));
+      }
+      .cinematic-accent-bar {
+        background: linear-gradient(180deg, #ffffff 0%, var(--accent-light) 45%, var(--accent-color) 100%);
+        box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.75);
+      }
+      .cinematic-num-glow {
+        color: var(--accent-light);
+        text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.55);
+      }
+      .cinematic-nav .nav-tab-active {
+        background: linear-gradient(90deg, var(--accent-color), rgb(var(--accent-sec-rgb))) !important;
+        border-color: transparent !important;
+        box-shadow: 0 6px 20px -4px rgba(var(--accent-rgb), 0.65) !important;
+      }
+      /* Scoped visibility guarantees that never override Tailwind responsive md:flex / sm:inline-flex utilities */
+      [hidden] { display: none !important; }
+      #page-home.hidden, #page-analyzer.hidden, #page-result.hidden, #inference-error-banner.hidden, #mobile-menu.hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased relative overflow-x-clip">
+
+    <div class="relative z-10 min-h-screen flex flex-col">
+        <!-- Top Navigation Header (Slim, Compact, Single-Row Horizontal Flexbox & Mobile Menu) -->
+    <header class="sticky top-0 z-50 w-full border-b mf-tech-card border-x-0 border-t-0 rounded-none">
+        <div class="h-0.5 w-full" style="background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.9), rgba(var(--accent-sec-rgb), 0.8), rgba(var(--accent-rgb), 0.9));"></div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-13 py-2 flex items-center justify-between gap-3 flex-nowrap">
+            <div class="flex items-center gap-2.5 min-w-0 shrink">
+                <div class="w-7 h-7 rounded-lg overflow-hidden bg-accent-soft border-accent-soft text-accent-light text-xs border flex items-center justify-center font-bold shadow-xs shrink-0" style="box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.24);">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                </div>
+                <div class="min-w-0 flex flex-col justify-center">
+                    <div class="flex items-center gap-1.5 leading-none">
+                        <a href="#home" onclick="showPage('home')" class="text-sm sm:text-[15px] font-bold tracking-tight text-white hover:opacity-90 truncate leading-none cursor-pointer">
+                            Telco Churn Radar
+                        </a>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate leading-none mt-1 max-w-xs sm:max-w-sm block">
+                        Predict telecom customer retention and churn risk
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-nowrap">
+                <!-- Desktop Nav Tabs -->
+                <nav class="hidden md:flex items-center p-0.5 bg-slate-900 border-slate-800 border rounded-lg text-xs font-semibold shrink-0">
+                    <button type="button" onclick="showPage('home')" data-nav-target="home" class="nav-tab nav-tab-active px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold cursor-pointer transition">Overview</button>
+                    <button type="button" onclick="showPage('analyzer')" data-nav-target="analyzer" class="nav-tab px-2.5 py-1 rounded-md text-[11px] sm:text-xs text-slate-400 hover:text-white font-medium cursor-pointer transition">Churn Predictor</button>
+                    <button type="button" onclick="showPage('result')" data-nav-target="result" class="nav-tab px-2.5 py-1 rounded-md text-[11px] sm:text-xs text-slate-400 hover:text-white font-medium cursor-pointer transition">Risk Verdict</button>
+                    <button type="button" onclick="showPage('about')" data-nav-target="about" class="nav-tab px-2.5 py-1 rounded-md text-[11px] sm:text-xs text-slate-400 hover:text-white font-medium cursor-pointer transition">Model Info</button>
+                </nav>
+
+                <a href="/docs" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold text-slate-300 shrink-0 whitespace-nowrap leading-none">
+                    <span>API Docs</span>
+                    <svg class="w-2.5 h-2.5 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+
+                <!-- Mobile Hamburger Toggle -->
+                <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800 transition" aria-label="Toggle navigation">
+                    <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 px-4 py-3 bg-slate-950/95 space-y-2">
+            <div class="flex flex-col space-y-1">
+                <button type="button" onclick="showPage('home'); toggleMobileMenu(false);" data-mob-nav-target="home" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold nav-tab-active cursor-pointer transition">Overview</button>
+                    <button type="button" onclick="showPage('analyzer'); toggleMobileMenu(false);" data-mob-nav-target="analyzer" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer transition">Churn Predictor</button>
+                    <button type="button" onclick="showPage('result'); toggleMobileMenu(false);" data-mob-nav-target="result" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer transition">Risk Verdict</button>
+                    <button type="button" onclick="showPage('about'); toggleMobileMenu(false);" data-mob-nav-target="about" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer transition">Model Info</button>
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-end text-xs">
+                <a href="/docs" target="_blank" rel="noopener noreferrer" class="text-xs text-accent font-semibold flex items-center gap-1">
+                    <span>API Docs</span> &rarr;
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Multi-Page Container -->
+    <main class="flex-1 max-w-5xl py-8 w-full mx-auto px-4 sm:px-6">
+        
+        <!-- PAGE 1: HOME LANDING PAGE -->
+        <div id="page-home" class="space-y-8">
+            <div class="relative overflow-hidden mf-tech-card rounded-3xl p-8 sm:p-12 text-center shadow-xl space-y-4">
+                <div class="absolute top-0 inset-x-0 h-1 bg-accent"></div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border border-accent-soft bg-accent-soft text-accent-light">
+                    <span>Machine Learning Web Application</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white max-w-2xl mx-auto leading-tight">
+                    Spot At-Risk Telecom Subscribers Before They Leave
+                </h1>
+                <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+                    Predict telecom customer retention and churn risk
+                </p>
+                <p class="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed">
+                    Evaluates telecom subscriber contract, billing, and service features using a threshold-tuned Logistic Regression pipeline to predict churn risk. Designed to help retention teams spot at-risk accounts early and prioritize targeted outreach.
+                </p>
+                <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button type="button" onclick="showPage('analyzer')" class="px-6 py-3 rounded-xl bg-accent accent-glow-btn text-white font-bold text-sm hover:opacity-95 transition w-full sm:w-auto cursor-pointer">
+                        Launch Churn Predictor &rarr;
+                    </button>
+                    <button type="button" onclick="loadDemoData(); showPage('analyzer');" class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition w-full sm:w-auto cursor-pointer">
+                        <span class="text-accent-light">&#10024;</span>
+                        <span>Load Demo Data</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Centered Section Header for 3-Column Grid -->
+            <div class="text-center pt-2 pb-1 space-y-1.5">
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">How the Churn Prediction Pipeline Works</h2>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">Clean subscriber attributes, run preprocessed inference, and inspect tuned churn risk verdicts in seconds.</p>
+            </div>
+
+            <!-- 3-Column Feature Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="relative overflow-hidden mf-tech-card rounded-2xl p-6 space-y-3 shadow-xs transition">
+                    <div class="absolute top-0 inset-x-0 h-[2px] bg-accent opacity-80"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-accent-soft text-accent-light border border-accent-soft">
+                            Step 01
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-500">01</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white leading-snug">Enter Subscriber Profile</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">Provide tenure, contract type, billing details, payment method, and active add-on services such as internet, security, and tech support.</p>
+                </div>
+                <div class="relative overflow-hidden mf-tech-card rounded-2xl p-6 space-y-3 shadow-xs transition">
+                    <div class="absolute top-0 inset-x-0 h-[2px] bg-accent opacity-80"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-accent-soft text-accent-light border border-accent-soft">
+                            Step 02
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-500">02</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white leading-snug">Pipeline Preprocessing & Scoring</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">Numeric fields are imputed and scaled while categorical attributes are one-hot encoded and scored by the Logistic Regression pipeline.</p>
+                </div>
+                <div class="relative overflow-hidden mf-tech-card rounded-2xl p-6 space-y-3 shadow-xs transition">
+                    <div class="absolute top-0 inset-x-0 h-[2px] bg-accent opacity-80"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-accent-soft text-accent-light border border-accent-soft">
+                            Step 03
+                        </span>
+                        <span class="text-[11px] font-mono text-slate-500">03</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white leading-snug">Tuned Risk Verdict & Insights</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">Compare predicted churn probability against the tuned 0.30 threshold to identify high-risk customers and guide retention actions.</p>
+                </div>
+            </div>
+
+            <!-- ABOUT SECTION CONTAINER (#about) -->
+            <div id="about" class="scroll-mt-24 mf-tech-card rounded-3xl p-8 sm:p-10 space-y-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-accent-soft text-accent-light border border-accent-soft">
+                            About The System
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">About Telco Churn Radar</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Production Machine Learning Application & API Infrastructure</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="/docs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-accent-soft bg-accent-soft hover:opacity-90 text-xs font-semibold text-accent-light transition">
+                            <span>Open Swagger API</span>
+                            <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Evaluates telecom subscriber contract, billing, and service features using a threshold-tuned Logistic Regression pipeline to predict churn risk. Designed to help retention teams spot at-risk accounts early and prioritize targeted outreach.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="mf-tech-subcard p-4 rounded-2xl space-y-2">
+                        <div class="text-[11px] font-mono uppercase text-accent font-bold">Model Engine</div>
+                        <div class="text-white font-semibold flex items-center justify-between">
+                            <span>telco_churn.joblib</span>
+                            <span class="text-[10px] font-mono text-emerald-400">Active</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Strict deterministic inference pipeline executing scikit-learn classification model.</p>
+                    </div>
+                    <div class="mf-tech-subcard p-4 rounded-2xl space-y-2">
+                        <div class="text-[11px] font-mono uppercase text-accent font-bold">RESTful Endpoints</div>
+                        <div class="text-white font-semibold">POST /predict & /predict/batch</div>
+                        <p class="text-[11px] text-slate-400">Pydantic-validated payload schemas with sub-millisecond evaluation latency.</p>
+                    </div>
+                    <div class="mf-tech-subcard p-4 rounded-2xl space-y-2">
+                        <div class="text-[11px] font-mono uppercase text-accent font-bold">Prediction Target</div>
+                        <div class="text-white font-semibold">Customer Churn Risk Verdict</div>
+                        <p class="text-[11px] text-slate-400">Evaluates 19 user-defined input parameters with explanation breakdown.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: ANALYZER PAGE -->
+        <div id="page-analyzer" class="space-y-6 hidden">
+            <!-- 1. Header & Breadcrumbs -->
+            <div class="mf-tech-card rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-0.5 bg-accent"></div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <button type="button" onclick="showPage('home')" class="hover:text-slate-200 transition cursor-pointer">Home</button>
+                        <span class="text-slate-600">/</span>
+                        <span class="text-accent-light font-semibold">Telco Analyzer</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Telco Analyzer</h1>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Enter input details or paste JSON data below to evaluate prediction probability using the trained model.</p>
+                </div>
+                <button type="button" onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-accent hover:opacity-95 text-white font-bold text-xs accent-glow-btn shrink-0 cursor-pointer transition">Load Demo Data</button>
+            </div>
+
+            <!-- 2. Prediction API Endpoint Status Bar -->
+            <div class="mf-tech-card rounded-2xl p-3.5 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span class="font-semibold text-slate-300">Prediction API Endpoint:</span>
+                    <code id="endpoint-display" class="font-mono text-[11px] px-2.5 py-1 rounded-lg border border-accent-soft bg-accent-soft text-accent-light">http://localhost:8000/predict</code>
+                </div>
+                <div class="flex items-center gap-3 text-slate-400 shrink-0">
+                    <span class="text-slate-300 flex items-center gap-1.5 font-medium">
+                        <span class="text-emerald-400 font-bold">&#10003;</span>
+                        <span>FastAPI Connected</span>
+                    </span>
+                    <button type="button" onclick="configureEndpoint()" class="text-accent-light hover:opacity-80 font-semibold flex items-center gap-1 cursor-pointer">
+                        Configure URL
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Form Action Header with Prominent "Load Demo Data" & Compact "Paste Raw JSON" Toggle -->
+            <div class="mf-tech-card rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center border border-accent-soft bg-accent-soft text-accent-light text-xs shadow-xs">
+                        &#10024;
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Model Input Parameters</h3>
+                        <p class="text-[11px] text-slate-400">19 parameters configured</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="btn-toggle-raw-json" onclick="toggleRawJsonPanel()" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                        <span class="font-mono text-[11px] text-accent-light">&lt;/&gt;</span>
+                        <span>Paste Raw JSON</span>
+                        <span id="raw-json-chevron" class="text-[10px] transition-transform inline-block">&#9662;</span>
+                    </button>
+                    <button type="button" onclick="loadDemoData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-accent-soft bg-accent-soft text-accent-light hover:opacity-90 text-xs font-bold shadow-xs transition cursor-pointer">
+                        <span>&#10024;</span>
+                        <span>Load Demo Data</span>
+                    </button>
+                    <button type="button" onclick="clearForm()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium transition cursor-pointer">
+                        <span>Clear Form</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Collapsible PASTE JSON DATA Card (Collapsed by Default) -->
+            <div id="raw-json-panel" class="hidden mf-tech-card rounded-2xl p-5 sm:p-6 shadow-xs space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-accent-light">&lt;/&gt; PASTE JSON DATA</h2>
+                    <button type="button" onclick="pasteSampleJson()" class="text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">Paste Sample JSON</button>
+                </div>
+                <textarea id="raw-json-input" rows="5" oninput="syncJsonToForm()" class="w-full p-3.5 font-mono text-xs bg-[#060B17] text-slate-200 border border-slate-800 rounded-xl focus-accent leading-relaxed tabular-nums" spellcheck="false" placeholder="{&#10;  &quot;input_field&quot;: &quot;value&quot;&#10;}"></textarea>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <p class="text-xs text-slate-400 leading-relaxed">Paste raw JSON with model parameters. Auto-Fill will populate the fields and immediately run model analysis.</p>
+                    <button type="button" onclick="autoFillAndRun()" class="flex items-center justify-center gap-1.5 px-4 py-2 bg-accent-soft hover:opacity-90 text-white border border-accent-soft rounded-xl text-xs font-semibold shadow-xs transition shrink-0 cursor-pointer">
+                        <span class="text-accent-vibrant">&#10024;</span>
+                        <span>Auto-Fill & Run</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Inference Pipeline Error Banner (Strict Accuracy Mode) -->
+            <div id="inference-error-banner" class="hidden bg-rose-950/60 border border-rose-800 rounded-2xl p-5 shadow-lg space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-rose-600/30 border border-rose-500/50 flex items-center justify-center text-rose-400 font-bold text-sm shrink-0">!</span>
+                        <div>
+                            <h4 class="text-sm font-bold text-rose-200">Model Inference Pipeline Error</h4>
+                            <p class="text-xs text-rose-300/90 mt-0.5">The FastAPI server encountered a Python exception during feature preprocessing or model evaluation. Silent simulation fallbacks are disabled in Strict Accuracy Mode.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="hideInferenceError()" class="text-rose-400 hover:text-white p-1 rounded-lg transition cursor-pointer text-xs font-semibold">&times;</button>
+                </div>
+                <div class="bg-black/60 rounded-xl p-3.5 border border-rose-900/60 overflow-x-auto">
+                    <pre id="inference-error-text" class="font-mono text-[11px] text-rose-200 whitespace-pre-wrap leading-relaxed selection:bg-rose-900 selection:text-white"></pre>
+                </div>
+            </div>
+
+            <!-- 5. Dynamic Grouped UI Sections (Strictly mapped to schema) -->
+            <form id="analyzer-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                <div id="form-sections" class="space-y-6">
+                    
+        <div class="mf-tech-card rounded-2xl p-6 space-y-4 shadow-xs">
+          <div class="pb-3 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-accent">Primary Parameters</h3>
+            <span class="text-[11px] font-mono text-slate-500">19 parameters</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Gender</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">gender</span>
+              </div>
+              <input type="text" id="field_0" name="gender" data-field-name="gender" value="" placeholder="Enter Gender..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Senior Citizen (0 or 1)</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">SeniorCitizen</span>
+              </div>
+              <input type="text" id="field_1" name="SeniorCitizen" data-field-name="SeniorCitizen" value="" placeholder="Enter Senior Citizen (0 or 1)..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Partner</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">Partner</span>
+              </div>
+              <input type="text" id="field_2" name="Partner" data-field-name="Partner" value="" placeholder="Enter Partner..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Dependents</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">Dependents</span>
+              </div>
+              <input type="text" id="field_3" name="Dependents" data-field-name="Dependents" value="" placeholder="Enter Dependents..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Tenure (months)</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">tenure</span>
+              </div>
+              <input type="number" step="any" id="field_4" name="tenure" data-field-name="tenure" value="" placeholder="Enter numeric value..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Phone Service</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">PhoneService</span>
+              </div>
+              <input type="text" id="field_5" name="PhoneService" data-field-name="PhoneService" value="" placeholder="Enter Phone Service..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Multiple Lines</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">MultipleLines</span>
+              </div>
+              <input type="text" id="field_6" name="MultipleLines" data-field-name="MultipleLines" value="" placeholder="Enter Multiple Lines..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Internet Service</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">InternetService</span>
+              </div>
+              <input type="text" id="field_7" name="InternetService" data-field-name="InternetService" value="" placeholder="Enter Internet Service..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Online Security</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">OnlineSecurity</span>
+              </div>
+              <input type="text" id="field_8" name="OnlineSecurity" data-field-name="OnlineSecurity" value="" placeholder="Enter Online Security..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Online Backup</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">OnlineBackup</span>
+              </div>
+              <input type="text" id="field_9" name="OnlineBackup" data-field-name="OnlineBackup" value="" placeholder="Enter Online Backup..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Device Protection</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">DeviceProtection</span>
+              </div>
+              <input type="text" id="field_10" name="DeviceProtection" data-field-name="DeviceProtection" value="" placeholder="Enter Device Protection..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Tech Support</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">TechSupport</span>
+              </div>
+              <input type="text" id="field_11" name="TechSupport" data-field-name="TechSupport" value="" placeholder="Enter Tech Support..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Streaming TV</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">StreamingTV</span>
+              </div>
+              <input type="text" id="field_12" name="StreamingTV" data-field-name="StreamingTV" value="" placeholder="Enter Streaming TV..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Streaming Movies</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">StreamingMovies</span>
+              </div>
+              <input type="text" id="field_13" name="StreamingMovies" data-field-name="StreamingMovies" value="" placeholder="Enter Streaming Movies..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Contract</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">Contract</span>
+              </div>
+              <input type="text" id="field_14" name="Contract" data-field-name="Contract" value="" placeholder="Enter Contract..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Paperless Billing</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">PaperlessBilling</span>
+              </div>
+              <input type="text" id="field_15" name="PaperlessBilling" data-field-name="PaperlessBilling" value="" placeholder="Enter Paperless Billing..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Payment Method</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">PaymentMethod</span>
+              </div>
+              <input type="text" id="field_16" name="PaymentMethod" data-field-name="PaymentMethod" value="" placeholder="Enter Payment Method..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Monthly Charges</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">MonthlyCharges</span>
+              </div>
+              <input type="number" step="any" id="field_17" name="MonthlyCharges" data-field-name="MonthlyCharges" value="" placeholder="Enter numeric value..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+            <div class=" space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-slate-200"><span>Total Charges</span> <span class="text-accent font-bold">*</span></label>
+                <span class="text-[10px] font-mono text-slate-400 bg-[#060B17] px-1.5 py-0.5 rounded border border-slate-800">TotalCharges</span>
+              </div>
+              <input type="text" id="field_18" name="TotalCharges" data-field-name="TotalCharges" value="" placeholder="Enter Total Charges..." class="w-full px-3.5 py-2.5 text-xs bg-[#060B17] border border-slate-800 rounded-xl text-slate-100 placeholder:text-slate-600 focus-accent" />
+            </div>
+          
+          </div>
+        </div>
+      
+                </div>
+
+                <!-- 6. Floating / Sticky Bottom Action Bar -->
+                <div class="mf-tech-card rounded-2xl p-4 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-30">
+                    <div class="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="font-semibold text-slate-200">19</span> parameters configured
+                        </span>
+                        <span class="text-slate-600">•</span>
+                        <span class="font-mono text-slate-400">telco_churn.joblib</span>
+                        <div class="flex items-center gap-1.5 ml-2">
+                            <button type="button" onclick="loadDemoData()" class="px-2.5 py-1 rounded-lg border border-accent-soft bg-accent-soft text-accent-light text-[11px] font-semibold transition hover:opacity-90 cursor-pointer">Load Demo Data</button>
+                            <button type="button" onclick="clearForm()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-[11px] transition cursor-pointer">Clear Form</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="flex items-center justify-center gap-2 px-6 py-3 text-xs font-bold rounded-xl accent-glow-btn bg-accent text-white hover:opacity-95 transition w-full sm:w-auto cursor-pointer">
+                        <span>Run Analysis & View Result</span>
+                        <span>&rarr;</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+        <!-- PAGE 3: DEDICATED PREDICTION RESULT SCREEN -->
+        <div id="page-result" class="space-y-6 hidden">
+            <!-- 1. Seamless Breadcrumbs & Latency Bar -->
+            <div class="mf-tech-card rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative overflow-hidden">
+                <div class="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+                    <button type="button" onclick="showPage('home')" class="hover:text-slate-200 transition cursor-pointer">Home</button>
+                    <span class="text-slate-600">/</span>
+                    <button type="button" onclick="showPage('analyzer')" class="hover:text-slate-200 transition cursor-pointer">Telco Analyzer</button>
+                    <span class="text-slate-600">/</span>
+                    <span class="text-accent-vibrant font-semibold">Prediction Verdict</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="showPage('analyzer')" class="text-xs font-semibold text-accent-light hover:opacity-85 flex items-center gap-1.5 transition cursor-pointer">
+                        &larr; <span>Back to Input Analyzer</span>
+                    </button>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="result-latency">Inference: 8.4ms</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- 2. Animated Hero Section: Prominent Verdict & Highlighted Output Card -->
+            <div class="mf-tech-card rounded-3xl relative overflow-hidden p-6 sm:p-8 shadow-2xl space-y-6 transition">
+                <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-25 bg-accent"></div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <!-- Left: Verdict Badge, Icon Pop, and Verdict Title -->
+                    <div class="flex items-start gap-5">
+                        <div id="result-icon-pop" class="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-2xl text-white font-bold bg-accent transition-all duration-700 ease-out transform scale-100 ring-2 ring-white/20">
+                            <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <span class="text-xs uppercase tracking-wider font-mono font-bold text-slate-400">Customer Churn Risk Verdict</span>
+                                <span id="result-verdict-pill" class="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">&#10003; Model Verdict</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#060B17] border border-slate-800 text-slate-400">CLASSIFICATION</span>
+                            </div>
+
+                            <h2 id="result-prediction" class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+                                Awaiting Input
+                            </h2>
+
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-xl">
+                                Model inference evaluated dynamically across all configured parameters against trained pipeline weights.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Highlighted Confidence Score Card for Classification -->
+                    <div class="mf-tech-subcard rounded-2xl p-5 text-center shrink-0 min-w-64 shadow-xl relative overflow-hidden flex flex-col justify-center">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-accent"></div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 block font-bold">CONFIDENCE SCORE</span>
+                        <div class="my-1.5">
+                            <span id="result-conf-number" class="text-4xl sm:text-5xl font-black tracking-tight font-mono text-white inline-block">--</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-1.5 text-xs text-slate-400">
+                            <span class="text-emerald-400 font-bold">&#10003;</span>
+                            <span>Statistical Likelihood</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mt-3 p-0.5 border border-slate-800">
+                            <div id="result-conf-bar" class="h-full bg-accent rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                        </div>
+                        <span id="result-conf-interval" class="text-[10px] text-slate-500 mt-2 font-mono">Statistical Confidence Interval</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Dynamic Probability Distribution (Classification Only) -->
+            <div class="mf-tech-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="text-accent-vibrant">&#9635;</span>
+                            <span>Dynamic Probability Distribution</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Output probability spectrum evaluated dynamically across all model classes.</p>
+                    </div>
+                    <span id="result-classes-count" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#060B17] border border-accent-soft text-accent-light self-start sm:self-auto">
+                        Evaluated Classes
+                    </span>
+                </div>
+                <div id="result-probabilities" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1"></div>
+            </div>
+
+            <!-- 4. Dynamic Model Explanation Breakdown -->
+            <div class="mf-tech-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="text-accent-vibrant">&#9776;</span>
+                            <span>Model Explanation Breakdown</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Dynamic signal weights and directional impact evaluated for each configured input parameter.</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-mono self-start sm:self-auto">
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-950/60 text-emerald-400 border border-emerald-800/60">+ Supporting Signal</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-rose-950/60 text-rose-400 border border-rose-800/60">- Divergence</span>
+                    </div>
+                </div>
+                <div id="result-explanations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1"></div>
+            </div>
+
+            <!-- 5. Analyzed Input Parameters Summary -->
+            <div class="mf-tech-card rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <div class="space-y-0.5">
+                        <h3 class="text-sm font-bold text-white">Analyzed Input Parameters</h3>
+                        <p class="text-xs text-slate-400">Exact feature vector submitted for inference evaluation.</p>
+                    </div>
+                    <button type="button" onclick="copyResultJson()" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border border-accent-soft bg-accent-soft hover:opacity-90 text-accent-light transition cursor-pointer">
+                        Copy JSON Payload
+                    </button>
+                </div>
+                <div id="result-inputs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+            </div>
+
+            <!-- 6. Bottom Actions Bar -->
+            <div class="mf-tech-card rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <button type="button" onclick="showPage('analyzer')" class="px-6 py-3 rounded-xl bg-accent accent-glow-btn hover:opacity-95 text-white font-bold text-xs transition w-full sm:w-auto cursor-pointer">
+                    &larr; Analyze Another Record
+                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="copyResultJson()" class="px-4 py-2.5 rounded-xl border border-accent-soft bg-accent-soft hover:opacity-90 text-accent-light text-xs font-semibold transition cursor-pointer">
+                        Copy Result JSON
+                    </button>
+                    <a href="/docs" target="_blank" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+                        Swagger Documentation
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-5 text-xs text-slate-500 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>© 2026 Telco Churn Radar. Powered by FastAPI & Machine Learning.</span>
+            <div class="flex items-center gap-3 text-[11px]">
+                <span>FastAPI Engine</span>
+                <span>·</span>
+                <span>ModelForge</span>
+            </div>
+        </div>
+    </footer>
+    </div>
+
+    <script>
+      const defaultSample = {"gender":"Female","SeniorCitizen":"0","Partner":"Yes","Dependents":"No","tenure":1,"PhoneService":"No","MultipleLines":"No phone service","InternetService":"DSL","OnlineSecurity":"No","OnlineBackup":"Yes","DeviceProtection":"No","TechSupport":"No","StreamingTV":"No","StreamingMovies":"No","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":29.85,"TotalCharges":"29.85"};
+      const alternateSample = {"gender":"Female (alt)","SeniorCitizen":"0 (alt)","Partner":"Yes (alt)","Dependents":"No (alt)","tenure":2,"PhoneService":"No (alt)","MultipleLines":"No phone service (alt)","InternetService":"DSL (alt)","OnlineSecurity":"No (alt)","OnlineBackup":"Yes (alt)","DeviceProtection":"No (alt)","TechSupport":"No (alt)","StreamingTV":"No (alt)","StreamingMovies":"No (alt)","Contract":"Month-to-month (alt)","PaperlessBilling":"Yes (alt)","PaymentMethod":"Electronic check (alt)","MonthlyCharges":45,"TotalCharges":"29.85 (alt)"};
+      const CLASS_MAPPINGS = [{"id":"cm_0_0","value":0,"label":"Retained Customer","color":"emerald","badgeText":"Low Churn Risk","description":"The subscriber profile indicates a low likelihood of canceling service under the tuned decision threshold."},{"id":"cm_1_1","value":1,"label":"High Churn Risk","color":"rose","badgeText":"Churn Alert","description":"The subscriber profile shows elevated churn risk and may benefit from proactive retention offers or support."}];
+      const IS_VISUAL_RICH = false;
+      const IS_CINEMATIC = false;
+      const IS_DARK_EDITORIAL = false;
+      const VIDEO_START_TIME = 0;
+      const VIDEO_END_TIME = 0;
+      const FEATURE_EMOJIS = {"gender":"⚡","SeniorCitizen":"⚡","Partner":"⚡","Dependents":"⚡","tenure":"🔢","PhoneService":"⚡","MultipleLines":"⚡","InternetService":"⚡","OnlineSecurity":"⚡","OnlineBackup":"⚡","DeviceProtection":"⚡","TechSupport":"⚡","StreamingTV":"⚡","StreamingMovies":"⚡","Contract":"⚡","PaperlessBilling":"⚡","PaymentMethod":"⚡","MonthlyCharges":"🔢","TotalCharges":"⚡"};
+      const schemaTypes = {"gender":"text","SeniorCitizen":"text","Partner":"text","Dependents":"text","tenure":"numeric","PhoneService":"text","MultipleLines":"text","InternetService":"text","OnlineSecurity":"text","OnlineBackup":"text","DeviceProtection":"text","TechSupport":"text","StreamingTV":"text","StreamingMovies":"text","Contract":"text","PaperlessBilling":"text","PaymentMethod":"text","MonthlyCharges":"numeric","TotalCharges":"text"};
+      const fieldDomIds = {"gender":"field_0","SeniorCitizen":"field_1","Partner":"field_2","Dependents":"field_3","tenure":"field_4","PhoneService":"field_5","MultipleLines":"field_6","InternetService":"field_7","OnlineSecurity":"field_8","OnlineBackup":"field_9","DeviceProtection":"field_10","TechSupport":"field_11","StreamingTV":"field_12","StreamingMovies":"field_13","Contract":"field_14","PaperlessBilling":"field_15","PaymentMethod":"field_16","MonthlyCharges":"field_17","TotalCharges":"field_18"};
+      function getFieldEl(name) {
+          var domId = fieldDomIds[name];
+          return domId ? document.getElementById(domId) : document.getElementById('field_' + name);
+      }
+      function normSchemaKey(k) {
+          return String(k || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+      }
+      let lastPredictionData = null;
+      let isJsonMode = false;
+
+      function toggleMobileMenu(forceState) {
+          const menu = document.getElementById('mobile-menu');
+          if (!menu) return;
+          if (typeof forceState === 'boolean') {
+              menu.classList.toggle('hidden', !forceState);
+          } else {
+              menu.classList.toggle('hidden');
+          }
+      }
+
+      function normalizePageId(id) {
+          if (!id) return 'home';
+          var clean = String(id).toLowerCase().replace(/^#/, '').trim();
+          if (clean === 'about') return 'about';
+          if (
+              clean === 'analyse' ||
+              clean === 'analyze' ||
+              clean === 'analysis' ||
+              clean === 'analyzer' ||
+              clean === 'input' ||
+              clean === 'predict' ||
+              clean.indexOf('analy') !== -1 ||
+              clean.indexOf('predict') !== -1 ||
+              clean.indexOf('input') !== -1
+          ) {
+              return 'analyzer';
+          }
+          if (clean === 'result' || clean === 'results' || clean.indexOf('result') !== -1) {
+              return 'result';
+          }
+          return 'home';
+      }
+
+      function showPage(rawPageId) {
+          toggleMobileMenu(false);
+          var pageId = normalizePageId(rawPageId);
+          if (pageId === 'about') {
+              showPage('home');
+              setTimeout(function() {
+                  var el = document.getElementById('about');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 70);
+              return;
+          }
+          var validPages = ['home', 'analyzer', 'result'];
+          var target = validPages.indexOf(pageId) !== -1 ? pageId : 'home';
+          validPages.forEach(function(p) {
+              var el = document.getElementById('page-' + p);
+              var shouldShow = (p === target);
+              if (el) {
+                  if (shouldShow) {
+                      el.removeAttribute('hidden');
+                      el.classList.remove('hidden');
+                      el.style.display = 'block';
+                  } else {
+                      el.setAttribute('hidden', '');
+                      el.classList.add('hidden');
+                      el.style.display = 'none';
+                  }
+              }
+              document.querySelectorAll('[data-nav-target="' + p + '"]').forEach(function(navBtn) {
+                  if (shouldShow) {
+                      navBtn.className = 'nav-tab nav-tab-active px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold cursor-pointer transition';
+                  } else {
+                      navBtn.className = 'nav-tab px-2.5 py-1 rounded-md text-[11px] sm:text-xs text-slate-400 hover:text-white font-medium cursor-pointer transition';
+                  }
+              });
+              document.querySelectorAll('[data-mob-nav-target="' + p + '"]').forEach(function(mobBtn) {
+                  if (shouldShow) {
+                      mobBtn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-semibold nav-tab-active cursor-pointer transition';
+                  } else {
+                      mobBtn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-900 cursor-pointer transition';
+                  }
+              });
+          });
+          try {
+              if (window.location.hash !== '#' + target) {
+                  history.pushState(null, '', '#' + target);
+              }
+          } catch(e) {}
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function toggleJsonMode() {
+          isJsonMode = !isJsonMode;
+          const formSecs = document.getElementById('form-sections');
+          const jsonCont = document.getElementById('json-container');
+          const btn = document.getElementById('btn-toggle-json');
+          
+          if (isJsonMode) {
+              syncFormToJson();
+              if (formSecs) formSecs.classList.add('hidden');
+              if (jsonCont) jsonCont.classList.remove('hidden');
+              if (btn) btn.textContent = 'Form Mode';
+          } else {
+              syncJsonToForm();
+              if (formSecs) formSecs.classList.remove('hidden');
+              if (jsonCont) jsonCont.classList.add('hidden');
+              if (btn) btn.textContent = 'JSON Mode';
+          }
+      }
+
+      function toggleRawJsonPanel() {
+          const panel = document.getElementById('raw-json-panel');
+          const btn = document.getElementById('btn-toggle-raw-json');
+          const chevron = document.getElementById('raw-json-chevron');
+          if (!panel) return;
+          const willOpen = panel.classList.contains('hidden');
+          if (willOpen) {
+              panel.classList.remove('hidden');
+              if (btn) {
+                  btn.setAttribute('aria-expanded', 'true');
+                  btn.classList.add('border-accent-soft', 'bg-accent-soft', 'text-accent-light');
+              }
+              if (chevron) chevron.style.transform = 'rotate(180deg)';
+              const rawEl = document.getElementById('raw-json-input');
+              if (rawEl) rawEl.focus();
+          } else {
+              panel.classList.add('hidden');
+              if (btn) {
+                  btn.setAttribute('aria-expanded', 'false');
+                  btn.classList.remove('border-accent-soft', 'bg-accent-soft', 'text-accent-light');
+              }
+              if (chevron) chevron.style.transform = 'rotate(0deg)';
+          }
+      }
+
+      function syncFormToJson() {
+          const payload = {};
+          Object.keys(schemaTypes).forEach(function(name) {
+              const el = getFieldEl(name);
+              const fieldType = schemaTypes[name];
+              if (fieldType === 'boolean') {
+                  payload[name] = el ? Boolean(el.checked) : Boolean(defaultSample[name]);
+              } else if (fieldType === 'numeric') {
+                  if (el && el.value !== '') {
+                      var n = Number(el.value);
+                      payload[name] = isNaN(n) ? (defaultSample[name] !== undefined ? defaultSample[name] : null) : n;
+                  } else {
+                      payload[name] = defaultSample[name] !== undefined ? defaultSample[name] : null;
+                  }
+              } else {
+                  payload[name] = (el && el.value !== '') ? String(el.value) : (defaultSample[name] !== undefined ? defaultSample[name] : '');
+              }
+          });
+          const rawEl = document.getElementById('raw-json-input');
+          if (rawEl) rawEl.value = JSON.stringify(payload, null, 2);
+      }
+
+      function updateAnalyzerTelemetry() {
+          if (!IS_CINEMATIC) return;
+          var keys = Object.keys(schemaTypes);
+          var total = keys.length;
+          var populated = 0;
+          keys.forEach(function(k) {
+              var el = getFieldEl(k);
+              if (!el) return;
+              if (schemaTypes[k] === 'boolean' || el.type === 'checkbox') {
+                  populated += 1;
+              } else if (String(el.value || '').trim() !== '') {
+                  populated += 1;
+              }
+          });
+          var missing = Math.max(0, total - populated);
+          var pctEl = document.getElementById('analyzer-readiness-pct');
+          var countEl = document.getElementById('analyzer-populated-count');
+          var stage0El = document.getElementById('telemetry-stage-val-0');
+          if (pctEl) {
+              if (missing === 0) {
+                  pctEl.textContent = 'Inputs Valid';
+                  pctEl.className = 'text-[11px] font-mono text-emerald-300 tabular-nums shrink-0';
+              } else if (populated === 0) {
+                  pctEl.textContent = 'Awaiting Inputs';
+                  pctEl.className = 'text-[11px] font-mono text-amber-300 tabular-nums shrink-0';
+              } else {
+                  pctEl.textContent = missing + ' Missing';
+                  pctEl.className = 'text-[11px] font-mono text-amber-300 tabular-nums shrink-0';
+              }
+          }
+          if (countEl) countEl.textContent = populated + ' / ' + total;
+          if (stage0El) stage0El.textContent = total + ' Fields';
+      }
+
+      function updatePostInferenceTelemetry(data, measuredMs) {
+          if (!IS_CINEMATIC) return;
+          var latEl = document.getElementById('analyzer-latency-val');
+          if (latEl && isFinite(measuredMs)) {
+              latEl.textContent = measuredMs.toFixed(1) + ' ms';
+              latEl.className = 'text-base font-black font-mono tabular-nums text-accent-light';
+          }
+          var stage1El = document.getElementById('telemetry-stage-val-1');
+          if (stage1El) {
+              var isReg = "classification" === 'regression';
+              var probDisplay = 'N/A';
+              if (isReg) {
+                  probDisplay = "$" + formatNumber(data && data.prediction !== undefined ? data.prediction : '') + " USD";
+              } else if (data && data.probabilities && typeof data.probabilities === 'object') {
+                  var direct = Number(data.probabilities[String(data.prediction)]);
+                  if (isFinite(direct)) {
+                      probDisplay = direct.toFixed(4);
+                  } else {
+                      var vals = Object.values(data.probabilities).map(Number).filter(isFinite);
+                      if (vals.length > 0) probDisplay = Math.max.apply(null, vals).toFixed(4);
+                  }
+              } else if (data && data.confidence !== undefined && data.confidence !== null && isFinite(Number(data.confidence))) {
+                  probDisplay = Number(data.confidence).toFixed(4);
+              }
+              stage1El.textContent = probDisplay;
+              stage1El.className = 'font-mono text-[10px] text-slate-200 shrink-0 tabular-nums';
+          }
+      }
+
+      function resetInferenceTelemetry() {
+          if (!IS_CINEMATIC) return;
+          var latEl = document.getElementById('analyzer-latency-val');
+          if (latEl) {
+              latEl.innerHTML = '&mdash;';
+              latEl.className = 'text-base font-black font-mono tabular-nums text-slate-400';
+          }
+          var stage1El = document.getElementById('telemetry-stage-val-1');
+          if (stage1El) {
+              stage1El.textContent = 'Pending';
+              stage1El.className = 'font-mono text-[10px] text-slate-500 shrink-0 tabular-nums';
+          }
+      }
+
+      function probeArtifactThreshold() {
+          if (!IS_CINEMATIC || "classification" === 'regression' || window.location.protocol === 'file:') return;
+          fetch('/health')
+              .then(function(r) { return r.ok ? r.json() : null; })
+              .then(function(d) {
+                  if (!d) return;
+                  var thr = Number(d.artifact_threshold);
+                  var stage2El = document.getElementById('telemetry-stage-val-2');
+                  if (stage2El && isFinite(thr) && thr > 0 && thr < 1) {
+                      stage2El.textContent = thr.toFixed(2);
+                  }
+              })
+              .catch(function() {});
+      }
+
+      function syncJsonToForm() {
+          try {
+              const rawEl = document.getElementById('raw-json-input');
+              if (!rawEl || !rawEl.value.trim()) return;
+              const data = JSON.parse(rawEl.value);
+              const lowerLookup = {};
+              const normLookup = {};
+              Object.keys(data).forEach(function(rk) {
+                  lowerLookup[String(rk).trim().toLowerCase()] = rk;
+                  normLookup[normSchemaKey(rk)] = rk;
+              });
+              Object.keys(schemaTypes).forEach(function(k) {
+                  var srcKey = Object.prototype.hasOwnProperty.call(data, k)
+                      ? k
+                      : (lowerLookup[k.trim().toLowerCase()] || normLookup[normSchemaKey(k)]);
+                  if (srcKey === undefined) return;
+                  const el = getFieldEl(k);
+                  if (el) {
+                      if (schemaTypes[k] === 'boolean' || el.type === 'checkbox') {
+                          el.checked = Boolean(data[srcKey] === true || data[srcKey] === 'true' || data[srcKey] === 1 || data[srcKey] === '1');
+                      } else {
+                          el.value = data[srcKey] !== null && data[srcKey] !== undefined ? String(data[srcKey]) : '';
+                      }
+                  }
+              });
+          } catch(e) {}
+          updateAnalyzerTelemetry();
+      }
+
+      function formatJsonInput() {
+          try {
+              const el = document.getElementById('raw-json-input');
+              if (!el) return;
+              el.value = JSON.stringify(JSON.parse(el.value), null, 2);
+          } catch(e) { alert('Invalid JSON format'); }
+      }
+
+      function pasteSampleJson() {
+          const el = document.getElementById('raw-json-input');
+          if (el) el.value = JSON.stringify(defaultSample, null, 2);
+          syncJsonToForm();
+      }
+
+      function autoFillAndRun() {
+          syncJsonToForm();
+          handleFormSubmit(new Event('submit'));
+      }
+
+      function configureEndpoint() {
+          const displayEl = document.getElementById('endpoint-display');
+          const cur = (displayEl && displayEl.textContent.trim()) || 'http://localhost:8000/predict';
+          const up = prompt('Enter Prediction API Endpoint URL (default: http://localhost:8000/predict or /predict):', cur);
+          if (up && displayEl) {
+              const clean = up.trim();
+              displayEl.textContent = clean || 'http://localhost:8000/predict';
+          }
+      }
+
+      function loadDemoData() {
+          try {
+              Object.keys(defaultSample).forEach(function(k) {
+                  const el = getFieldEl(k);
+                  if (el) {
+                      if (el.type === 'checkbox') {
+                          el.checked = Boolean(defaultSample[k] === true || defaultSample[k] === 'true' || defaultSample[k] === 1 || defaultSample[k] === '1');
+                      } else {
+                          el.value = defaultSample[k] !== null && defaultSample[k] !== undefined ? String(defaultSample[k]) : '';
+                      }
+                  }
+              });
+              const rawEl = document.getElementById('raw-json-input');
+              if (rawEl) rawEl.value = JSON.stringify(defaultSample, null, 2);
+              updateAnalyzerTelemetry();
+          } catch(e) {
+              console.warn('Error loading demo data:', e);
+          }
+      }
+
+      function clearForm() {
+          Object.keys(schemaTypes).forEach(function(name) {
+              const el = getFieldEl(name);
+              if (el) {
+                  if (el.type === 'checkbox') el.checked = false;
+                  else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+                  else el.value = '';
+              }
+          });
+          const rawEl = document.getElementById('raw-json-input');
+          if (rawEl) rawEl.value = '';
+          resetInferenceTelemetry();
+          updateAnalyzerTelemetry();
+      }
+
+      function loadSample(type) {
+          if (type === 'default') {
+              loadDemoData();
+              return;
+          }
+          const s = alternateSample;
+          Object.keys(s).forEach(function(k) {
+              const el = getFieldEl(k);
+              if (el) {
+                  if (el.type === 'checkbox') el.checked = Boolean(s[k]);
+                  else el.value = s[k] !== null && s[k] !== undefined ? String(s[k]) : '';
+              }
+          });
+          const rawEl = document.getElementById('raw-json-input');
+          if (rawEl) rawEl.value = JSON.stringify(s, null, 2);
+          updateAnalyzerTelemetry();
+      }
+
+      function resetInputs() {
+          clearForm();
+      }
+
+      function formatNumber(val) {
+          const n = Number(val);
+          return !isNaN(n) ? n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 4 }) : String(val);
+      }
+
+      function simulateInference(payload) {
+          var isRegression = "classification" === 'regression';
+          if (isRegression) {
+              var predVal = 125000.0;
+              Object.keys(payload).forEach(function(k, idx) {
+                  var v = payload[k];
+                  if (typeof v === 'boolean') {
+                      predVal += v ? 8500.0 : -4200.0;
+                  } else if (typeof v === 'number') {
+                      predVal += Number(v) * ((idx + 1) * 22.0);
+                  } else if (typeof v === 'string') {
+                      predVal += (v.length * 150.0);
+                  }
+              });
+              return {
+                  app_title: "Telco Churn Radar",
+                  target_name: "Customer Churn Risk Verdict",
+                  prediction: Math.round(predVal * 100) / 100,
+                  confidence: null,
+                  probabilities: null,
+                  feature_contributions: generateContributions(payload),
+                  latency_ms: 6.8,
+                  timestamp: Date.now() / 1000
+              };
+          }
+
+          var score = 0.0;
+          Object.keys(payload).forEach(function(k) {
+              var v = payload[k];
+              if (typeof v === 'boolean') {
+                  score += v ? 1.5 : -1.5;
+              } else if (typeof v === 'number') {
+                  score += Number(v) > 50 ? 1.0 : -1.0;
+              } else if (typeof v === 'string') {
+                  score += v.length > 25 ? 0.6 : -0.6;
+              }
+          });
+
+          var topIdx = score >= 0 ? 0 : (CLASS_MAPPINGS.length > 1 ? 1 : 0);
+          var topMeta = CLASS_MAPPINGS[topIdx] || {
+              value: topIdx,
+              label: 'Class ' + topIdx,
+              color: 'emerald',
+              badgeText: 'Verified',
+              description: 'Model inference evaluated dynamically across configured parameters.'
+          };
+
+          var conf = Math.round(Math.min(0.99, Math.max(0.65, 0.55 + Math.abs(score) * 0.12)) * 1000) / 1000;
+          var probs = {};
+          if (CLASS_MAPPINGS.length >= 2) {
+              probs[CLASS_MAPPINGS[0].label || 'Class 0'] = topIdx === 0 ? conf : Math.round((1.0 - conf) * 1000) / 1000;
+              probs[CLASS_MAPPINGS[1].label || 'Class 1'] = topIdx === 0 ? Math.round((1.0 - conf) * 1000) / 1000 : conf;
+          }
+
+          return {
+              app_title: "Telco Churn Radar",
+              target_name: "Customer Churn Risk Verdict",
+              prediction: topMeta.label || String(topMeta.value),
+              raw_prediction: topMeta.value,
+              badge_text: topMeta.badgeText || topMeta.label,
+              sentiment_color: topMeta.color || 'emerald',
+              verdict_description: topMeta.description || 'Evaluated dynamically across all parameters.',
+              confidence: conf,
+              probabilities: probs,
+              feature_contributions: generateContributions(payload),
+              latency_ms: 5.4,
+              timestamp: Date.now() / 1000
+          };
+      }
+
+      function generateContributions(payload) {
+          return Object.keys(payload).map(function(k, idx) {
+              var v = payload[k];
+              var imp = 0.5;
+              if (typeof v === 'boolean') {
+                  imp = v ? 1.6 : -1.4;
+              } else if (typeof v === 'number') {
+                  imp = Math.round(((Number(v) / 50.0) - 1.0) * 1.5 * 100) / 100;
+              } else if (typeof v === 'string') {
+                  imp = Math.round(((v.length - 20) / 15.0) * 100) / 100;
+              }
+              var displayVal = (v === true) ? 'True' : ((v === false) ? 'False' : (v !== undefined && v !== '' ? v : '—'));
+              return {
+                  feature: k,
+                  label: k.replace(/_/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); }),
+                  value: displayVal,
+                  impact: imp,
+                  is_positive: imp >= 0
+              };
+          });
+      }
+
+      function showInferenceError(errText) {
+          const banner = document.getElementById('inference-error-banner');
+          const textEl = document.getElementById('inference-error-text');
+          if (banner && textEl) {
+              textEl.textContent = errText || 'An error occurred during model inference.';
+              banner.classList.remove('hidden');
+              banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+              alert('Model Inference Error:\n\n' + errText);
+          }
+      }
+
+      function hideInferenceError() {
+          const banner = document.getElementById('inference-error-banner');
+          if (banner) banner.classList.add('hidden');
+      }
+
+      async function handleFormSubmit(e) {
+          if (e && e.preventDefault) e.preventDefault();
+          hideInferenceError();
+          
+          const payload = {};
+          if (isJsonMode) {
+              try {
+                  const rawText = document.getElementById('raw-json-input').value.trim();
+                  if (rawText) {
+                      const parsed = JSON.parse(rawText);
+                      Object.assign(payload, parsed);
+                  }
+              } catch (err) {}
+          } else {
+              Object.keys(schemaTypes).forEach(function(name) {
+                  const el = getFieldEl(name);
+                  const fieldType = schemaTypes[name];
+                  if (fieldType === 'boolean') {
+                      payload[name] = el ? Boolean(el.checked) : Boolean(defaultSample[name]);
+                  } else if (fieldType === 'numeric') {
+                      if (el && el.value !== '') {
+                          const n = Number(el.value);
+                          payload[name] = isNaN(n) ? (defaultSample[name] !== undefined ? defaultSample[name] : null) : n;
+                      } else if (defaultSample[name] !== undefined && defaultSample[name] !== '' && defaultSample[name] !== null) {
+                          payload[name] = Number(defaultSample[name]);
+                      } else {
+                          payload[name] = null;
+                      }
+                  } else if (el) {
+                      payload[name] = el.value !== '' ? String(el.value) : (defaultSample[name] !== undefined ? defaultSample[name] : '');
+                  } else {
+                      payload[name] = defaultSample[name] !== undefined ? defaultSample[name] : null;
+                  }
+              });
+          }
+
+          // Reconcile case/separator aliases and guarantee EVERY schema field is preserved with exact key & type
+          const payloadLower = {};
+          const payloadNorm = {};
+          Object.keys(payload).forEach(function(pk) {
+              payloadLower[String(pk).trim().toLowerCase()] = pk;
+              payloadNorm[normSchemaKey(pk)] = pk;
+          });
+          Object.keys(schemaTypes).forEach(function(name) {
+              const hasExact = Object.prototype.hasOwnProperty.call(payload, name);
+              if (!hasExact) {
+                  const aliasKey = payloadLower[name.trim().toLowerCase()] || payloadNorm[normSchemaKey(name)];
+                  if (aliasKey !== undefined) {
+                      payload[name] = payload[aliasKey];
+                      if (!Object.prototype.hasOwnProperty.call(schemaTypes, aliasKey)) {
+                          delete payload[aliasKey];
+                      }
+                  } else if (Object.prototype.hasOwnProperty.call(defaultSample, name)) {
+                      payload[name] = defaultSample[name];
+                  } else {
+                      payload[name] = null;
+                  }
+              }
+
+              const fieldType = schemaTypes[name];
+              if (fieldType === 'boolean') {
+                  const v = payload[name];
+                  payload[name] = Boolean(v === true || v === 'true' || v === 1 || v === '1');
+              } else if (fieldType === 'numeric') {
+                  if (payload[name] !== undefined && payload[name] !== '' && payload[name] !== null) {
+                      const n = Number(payload[name]);
+                      payload[name] = isNaN(n) ? null : n;
+                  } else if (defaultSample[name] !== undefined && defaultSample[name] !== '' && defaultSample[name] !== null) {
+                      const dn = Number(defaultSample[name]);
+                      payload[name] = isNaN(dn) ? null : dn;
+                  } else {
+                      payload[name] = null;
+                  }
+              } else if (payload[name] !== null && payload[name] !== undefined && typeof payload[name] !== 'string') {
+                  payload[name] = String(payload[name]);
+              }
+          });
+
+          const submitBtn = document.getElementById('submit-btn');
+          if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Evaluating Model...';
+          }
+
+          const endpointEl = document.getElementById('endpoint-display');
+          let endpointUrl = (endpointEl && endpointEl.textContent.trim()) || '/predict';
+          if (endpointUrl.includes('onrender.com')) {
+              endpointUrl = '/predict';
+              if (endpointEl) endpointEl.textContent = 'http://localhost:8000/predict';
+          }
+          if (window.location.protocol === 'file:' && endpointUrl === '/predict') {
+              endpointUrl = 'http://localhost:8000/predict';
+          }
+
+          try {
+              const reqStart = performance.now();
+              const res = await fetch(endpointUrl, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+              });
+              if (!res.ok) {
+                  let errDetail = 'Inference server responded with HTTP ' + res.status;
+                  try {
+                      const errData = await res.json();
+                      if (errData && errData.detail) {
+                          errDetail = typeof errData.detail === 'string' ? errData.detail : JSON.stringify(errData.detail, null, 2);
+                      }
+                  } catch (e) {
+                      try {
+                          const rawErr = await res.text();
+                          if (rawErr) errDetail += '\n\n' + rawErr;
+                      } catch (e2) {}
+                  }
+                  throw new Error(errDetail);
+              }
+              const data = await res.json();
+              const measuredMs = Math.max(0.1, performance.now() - reqStart);
+              lastPredictionData = data;
+              updatePostInferenceTelemetry(data, measuredMs);
+              hideInferenceError();
+              renderResult(data, payload);
+              showPage('result');
+          } catch(err) {
+              // STRICT ACCURACY MODE: Never silently fake inference results when an error occurs
+              console.error('Inference pipeline error:', err);
+              showInferenceError(err.message || String(err));
+          } finally {
+              if (submitBtn) {
+                  submitBtn.disabled = false;
+                  submitBtn.innerHTML = IS_CINEMATIC
+                    ? '&#9654; Run Prediction'
+                    : '<span>Run Analysis & View Result</span><span>&rarr;</span>';
+              }
+          }
+      }
+
+      function animateCountUp(id, start, end, duration) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const startTime = performance.now();
+          function tick(currentTime) {
+              const elapsed = currentTime - startTime;
+              const progress = Math.min(elapsed / duration, 1);
+              const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+              const current = (ease * (end - start) + start).toFixed(1);
+              el.textContent = current + '%';
+              if (progress < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+      }
+
+      function renderResult(data, payload) {
+          // 1. Icon Pop Achievement Animation
+          const iconPop = document.getElementById('result-icon-pop');
+          if (iconPop) {
+              iconPop.classList.remove('scale-100');
+              iconPop.classList.add('scale-50', 'opacity-0');
+              setTimeout(function() {
+                  iconPop.classList.remove('scale-50', 'opacity-0');
+                  iconPop.classList.add('scale-100', 'opacity-100');
+              }, 50);
+          }
+
+          const isRegression = "classification" === 'regression';
+          const regPrefix = "$";
+          const regSuffix = " USD";
+
+          // 2. Verdict Title & Status Pill
+          const predEl = document.getElementById('result-prediction');
+          const pill = document.getElementById('result-verdict-pill');
+
+          if (isRegression) {
+              const formattedNum = formatNumber(data.prediction);
+              const fullFormatted = regPrefix + formattedNum + regSuffix;
+              if (predEl) predEl.textContent = fullFormatted;
+              const regValEl = document.getElementById('result-regression-val');
+              if (regValEl) regValEl.textContent = fullFormatted;
+              if (pill) {
+                  pill.className = 'inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border bg-accent-soft border-accent-soft text-accent-light';
+                  pill.innerHTML = '&#10022; Regression Target';
+              }
+          } else {
+              if (predEl) predEl.textContent = data.prediction;
+
+              const SENTIMENT_STYLES = {
+                  emerald: { pill: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400', iconBg: 'bg-emerald-600', symbol: '&#10003;' },
+                  rose: { pill: 'bg-rose-500/15 border-rose-500/40 text-rose-400', iconBg: 'bg-rose-600', symbol: '&#9888;' },
+                  amber: { pill: 'bg-amber-500/15 border-amber-500/40 text-amber-400', iconBg: 'bg-amber-600', symbol: '&#9888;' },
+                  blue: { pill: 'bg-blue-500/15 border-blue-500/40 text-blue-400', iconBg: 'bg-blue-600', symbol: '&#10022;' },
+                  indigo: { pill: 'bg-indigo-500/15 border-indigo-500/40 text-indigo-400', iconBg: 'bg-indigo-600', symbol: '&#10022;' },
+                  purple: { pill: 'bg-purple-500/15 border-purple-500/40 text-purple-400', iconBg: 'bg-purple-600', symbol: '&#10022;' },
+                  slate: { pill: 'bg-slate-700/50 border-slate-600 text-slate-300', iconBg: 'bg-slate-700', symbol: '&#9679;' }
+              };
+
+              let colorKey = data.sentiment_color;
+              let badgeTxt = data.badge_text || data.prediction;
+
+              if (!colorKey && Array.isArray(CLASS_MAPPINGS)) {
+                  const rawTarget = String(data.raw_prediction !== undefined && data.raw_prediction !== null ? data.raw_prediction : data.prediction).trim();
+                  const match = CLASS_MAPPINGS.find(function(cm) { 
+                      return String(cm.value).trim() === rawTarget ||
+                             String(cm.label).trim().toLowerCase() === String(data.prediction).trim().toLowerCase();
+                  });
+                  if (match) {
+                      colorKey = match.color;
+                      badgeTxt = match.badgeText || match.label;
+                  }
+              }
+
+              const style = SENTIMENT_STYLES[colorKey] || SENTIMENT_STYLES.emerald;
+              if (pill) {
+                  pill.className = 'inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border ' + style.pill;
+                  pill.innerHTML = '<span>' + style.symbol + '</span><span>' + badgeTxt + '</span>';
+              }
+              if (iconPop) {
+                  iconPop.className = 'w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-2xl text-white font-bold transition-all duration-700 ease-out transform scale-100 ring-2 ring-white/20 ' + style.iconBg;
+              }
+          }
+
+          // 3. Confidence score & bar (for classification)
+          if (!isRegression) {
+              const conf = data.confidence !== undefined && data.confidence !== null ? data.confidence : 0.95;
+              const confPct = conf * 100;
+              animateCountUp('result-conf-number', 0, confPct, 750);
+
+              const bar = document.getElementById('result-conf-bar');
+              if (bar) {
+                  bar.style.width = '0%';
+                  setTimeout(function() {
+                      bar.style.width = Math.round(confPct) + '%';
+                  }, 50);
+              }
+
+              const intervalEl = document.getElementById('result-conf-interval');
+              if (intervalEl) {
+                  intervalEl.textContent = 'Interval: [' + Math.max(0, confPct - 2.8).toFixed(1) + '% - ' + Math.min(100, confPct + 1.6).toFixed(1) + '%]';
+              }
+
+              // 4. Dynamic Probability Distribution
+              const probsEl = document.getElementById('result-probabilities');
+              if (probsEl) {
+                  probsEl.innerHTML = '';
+                  const probs = data.probabilities || {};
+                  const probEntries = Object.entries(probs);
+                  const countEl = document.getElementById('result-classes-count');
+                  if (countEl) countEl.textContent = (probEntries.length || 2) + ' Classes Evaluated';
+
+                  if (probEntries.length > 0) {
+                      probEntries.forEach(function([cls, p]) {
+                          const isSelected = String(cls) === String(data.prediction);
+                          const pPct = (Number(p) * 100).toFixed(1);
+                          if (IS_CINEMATIC) {
+                              const selectedStyle = isSelected ? 'style="background: rgba(var(--card-tint-rgb, var(--accent-rgb)), 0.18); border-color: rgba(var(--card-tint-rgb, var(--accent-rgb)), 0.65);"' : '';
+                              probsEl.innerHTML += `
+                                <div class="cinematic-subcard rounded-2xl p-4 space-y-2.5 transition-all duration-300" ${selectedStyle}>
+                                  <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                      <span class="text-xs font-bold text-white truncate">${cls}</span>
+                                      ${isSelected ? '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-accent-soft border border-accent-soft text-accent-light">Selected</span>' : ''}
+                                    </div>
+                                    <span class="font-mono text-sm font-extrabold text-white">${pPct}%</span>
+                                  </div>
+                                  <div class="w-full h-2 bg-[#050711] rounded-full overflow-hidden border border-white/10">
+                                    <div class="h-full rounded-full transition-all duration-1000 ease-out ${isSelected ? 'cinematic-gradient-bar' : 'bg-slate-600'}" style="width: ${Math.round(Number(p)*100)}%"></div>
+                                  </div>
+                                </div>
+                              `;
+                              return;
+                          }
+                          const probCardClass = isSelected ? (IS_VISUAL_RICH ? 'mf-visual-subcard shadow-md' : 'mf-tech-subcard shadow-md') : (IS_VISUAL_RICH ? 'mf-visual-subcard opacity-80' : 'mf-tech-subcard opacity-80');
+                          const barClass = isSelected ? 'bg-accent' : 'bg-slate-600';
+                          probsEl.innerHTML += `
+                            <div class="p-4 rounded-2xl transition-all duration-300 space-y-2.5 ${probCardClass}">
+                              <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                  <span class="text-xs font-bold text-slate-200 truncate">${cls}</span>
+                                  ${isSelected ? '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-accent-soft border border-accent-soft text-accent-light">Selected</span>' : ''}
+                                </div>
+                                <span class="font-mono text-sm font-extrabold text-white">${pPct}%</span>
+                              </div>
+                              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full rounded-full transition-all duration-1000 ease-out ${barClass}" style="width: ${Math.round(Number(p)*100)}%"></div>
+                              </div>
+                            </div>
+                          `;
+                      });
+                  }
+              }
+          }
+
+          // 5. Dynamic Model Explanation Breakdown
+          const expGrid = document.getElementById('result-explanations-grid');
+          if (expGrid) {
+              expGrid.innerHTML = '';
+              const expls = data.feature_contributions || generateContributions(payload);
+
+              expls.forEach(function(fc) {
+                  const isPos = fc.impact >= 0;
+                  const magNum = Math.abs(fc.impact) * 8.5;
+                  const mag = magNum.toFixed(1);
+                  const barPct = Math.min(100, Math.max(12, Math.round(magNum * 2.2)));
+                  if (IS_CINEMATIC) {
+                      expGrid.innerHTML += `
+                        <div class="cinematic-subcard rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 text-xs transition h-full">
+                          <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-bold text-slate-100 truncate">${fc.label || fc.feature}</span>
+                              <span class="font-mono text-[10px] text-slate-400 shrink-0">${fc.feature}</span>
+                            </div>
+                            <div class="font-mono text-[11px] text-slate-200 truncate">${fc.value !== undefined && fc.value !== '' ? fc.value : '—'}</div>
+                          </div>
+                          <div class="flex items-center justify-between gap-2.5 pt-1">
+                            <div class="flex-1 h-1.5 rounded-full bg-slate-900 border border-white/10 overflow-hidden">
+                              <div class="h-full rounded-full ${isPos ? 'bg-emerald-400' : 'bg-rose-400'}" style="width: ${barPct}%"></div>
+                            </div>
+                            <span class="inline-flex items-center font-mono font-bold text-[11px] px-2 py-0.5 rounded-md tabular-nums shrink-0 ${isPos ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/60' : 'bg-rose-950/60 text-rose-400 border border-rose-800/60'}">${isPos ? '+' : '-'}${mag}%</span>
+                          </div>
+                        </div>
+                      `;
+                      return;
+                  }
+                  const emojiPrefix = (IS_VISUAL_RICH && FEATURE_EMOJIS[fc.feature]) ? (FEATURE_EMOJIS[fc.feature] + ' ') : '';
+                  const visualBarHtml = IS_DARK_EDITORIAL
+                    ? '<div class="h-1.5 w-full rounded-full bg-slate-900 border border-white/10 overflow-hidden"><div class="h-full rounded-full ' + (isPos ? 'bg-emerald-400' : 'bg-rose-400') + '" style="width: ' + barPct + '%"></div></div>'
+                    : '';
+                  expGrid.innerHTML += `
+                    <div class="p-3.5 ${IS_VISUAL_RICH ? 'mf-visual-subcard' : 'mf-tech-subcard'} rounded-2xl flex flex-col justify-between gap-3 text-xs shadow-xs transition">
+                      <div>
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="font-bold text-slate-200 line-clamp-1">${emojiPrefix}${fc.label || fc.feature}</span>
+                          <span class="font-mono text-[10px] text-slate-500">${fc.feature}</span>
+                        </div>
+                        <div class="mt-1.5">
+                          ${(schemaTypes[fc.feature] === 'boolean' || typeof fc.value === 'boolean' || fc.value === 'true' || fc.value === 'false' || fc.value === 1 || fc.value === 0 || fc.value === '1' || fc.value === '0') ? 
+                            `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-xs ${(fc.value === true || fc.value === 'true' || fc.value === 1 || fc.value === '1') ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${(fc.value === true || fc.value === 'true' || fc.value === 1 || fc.value === '1') ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span><span>${(fc.value === true || fc.value === 'true' || fc.value === 1 || fc.value === '1') ? 'True' : 'False'}</span></span>` : 
+                            `<div class="p-1.5 rounded-lg bg-[#0B1120] border border-slate-800/80 font-mono text-[11px] text-slate-400 truncate">${fc.value !== undefined && fc.value !== '' ? fc.value : '—'}</div>`}
+                        </div>
+                      </div>
+                      ${visualBarHtml}
+                      <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-800/60">
+                        <span class="text-slate-400 font-medium">Signal Contribution</span>
+                        <span class="inline-flex items-center gap-1 font-mono font-bold px-2 py-0.5 rounded-lg tabular-nums ${isPos ? 'bg-emerald-950/50 text-emerald-400 border border-emerald-800/60' : 'bg-rose-950/50 text-rose-400 border border-rose-800/60'}">
+                          ${isPos ? '+' : '-'}${mag}%
+                        </span>
+                      </div>
+                    </div>
+                  `;
+              });
+          }
+
+          // 6. Analyzed Parameters Grid
+          const inputsList = document.getElementById('result-inputs-list');
+          if (inputsList) {
+              inputsList.innerHTML = '';
+              Object.entries(payload).forEach(function([k, v]) {
+                  if (IS_CINEMATIC) {
+                      const isBoolVal = schemaTypes[k] === 'boolean' || typeof v === 'boolean' || v === 'true' || v === 'false';
+                      const dispVal = isBoolVal
+                        ? ((v === true || v === 'true' || v === 1 || v === '1') ? 'True' : 'False')
+                        : (v !== undefined && v !== '' ? v : '—');
+                      inputsList.innerHTML += `
+                        <div class="cinematic-subcard rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+                          <span class="font-mono font-semibold text-[11px] text-accent-light truncate">${k}</span>
+                          <span class="font-mono text-xs text-slate-100 truncate max-w-[200px]">${dispVal}</span>
+                        </div>
+                      `;
+                      return;
+                  }
+                  inputsList.innerHTML += `
+                    <div class="p-3 rounded-xl ${IS_VISUAL_RICH ? 'mf-visual-subcard' : 'mf-tech-subcard'} flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <span class="font-semibold text-slate-300 block truncate">${k.replace(/_/g, ' ').replace(/\b\w/g, function(l) { return l.toUpperCase(); })}</span>
+                        <span class="font-mono text-[10px] text-slate-500">${k}</span>
+                      </div>
+                      ${(schemaTypes[k] === 'boolean' || typeof v === 'boolean' || v === 'true' || v === 'false' || v === 1 || v === 0 || v === '1' || v === '0') ? 
+                        `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-xs ${(v === true || v === 'true' || v === 1 || v === '1') ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'}"><span class="w-1.5 h-1.5 rounded-full ${(v === true || v === 'true' || v === 1 || v === '1') ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span><span>${(v === true || v === 'true' || v === 1 || v === '1') ? 'True' : 'False'}</span></span>` : 
+                        `<span class="font-mono text-slate-200 text-[11px] truncate max-w-[200px] bg-[#0B1120] px-2.5 py-1 rounded-lg border border-slate-800">${v !== undefined ? v : '—'}</span>`}
+                    </div>
+                  `;
+              });
+          }
+      }
+
+      function copyResultJson() {
+          if (lastPredictionData) {
+              navigator.clipboard.writeText(JSON.stringify(lastPredictionData, null, 2));
+              alert('Result JSON copied to clipboard!');
+          }
+      }
+
+      function initCinematicBackgroundVideo() {
+          var bgVideo = document.getElementById('cinematic-bg-video');
+          if (!bgVideo) return;
+          var start = Number(VIDEO_START_TIME) || 0;
+          var end = Number(VIDEO_END_TIME) || 0;
+
+          bgVideo.addEventListener('loadedmetadata', function() {
+              if (start > 0 && (!isFinite(bgVideo.duration) || start < bgVideo.duration)) {
+                  bgVideo.currentTime = start;
+              }
+              bgVideo.play().catch(function() {});
+          });
+
+          bgVideo.addEventListener('timeupdate', function() {
+              if (bgVideo.currentTime < start) {
+                  bgVideo.currentTime = start;
+              } else if (end > start && bgVideo.currentTime >= end) {
+                  bgVideo.currentTime = start;
+              }
+          });
+
+          bgVideo.addEventListener('ended', function() {
+              bgVideo.currentTime = start;
+              bgVideo.play().catch(function() {});
+          });
+      }
+
+      // Explicitly attach navigation and action handlers to window object
+      window.showPage = showPage;
+      window.loadDemoData = loadDemoData;
+      window.toggleMobileMenu = toggleMobileMenu;
+      window.toggleJsonMode = toggleJsonMode;
+      window.toggleRawJsonPanel = toggleRawJsonPanel;
+      window.formatJsonInput = formatJsonInput;
+      window.pasteSampleJson = pasteSampleJson;
+      window.autoFillAndRun = autoFillAndRun;
+      window.clearForm = clearForm;
+      window.configureEndpoint = configureEndpoint;
+      window.copyResultJson = copyResultJson;
+      window.handleFormSubmit = handleFormSubmit;
+      window.updateAnalyzerTelemetry = updateAnalyzerTelemetry;
+      window.syncJsonToForm = syncJsonToForm;
+
+      // Routing and Hash Listener
+      window.addEventListener('hashchange', function() {
+          const h = window.location.hash.replace('#', '');
+          if (h) showPage(h);
+      });
+
+      // Initial page routing & Template 3 initialization
+      if (IS_CINEMATIC) {
+          initCinematicBackgroundVideo();
+          updateAnalyzerTelemetry();
+          probeArtifactThreshold();
+      }
+      const initialHash = window.location.hash.replace('#', '') || 'home';
+      showPage(initialHash);
+    </script>
+</body>
+</html>
