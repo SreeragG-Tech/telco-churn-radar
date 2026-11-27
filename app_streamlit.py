@@ -384,14 +384,6 @@ with tab_result:
         # Drop the target label column if it exists in the incoming payload
         if 'Churn' in input_df.columns:
             input_df = input_df.drop(columns=['Churn'], errors='ignore')
-
-        # The uploaded model expects these additional columns. 
-        # WARNING: To maintain your original model's accuracy, you MUST paste the exact Pandas/Regex feature engineering logic from your Jupyter Notebook here. Using dummy values like 0 will degrade model predictions.
-        # Please provide the pandas logic to generate them:
-        input_df['subclass'] = 0  # TODO: Paste exact notebook logic for subclass
-        input_df['O8'] = 0  # TODO: Paste exact notebook logic for O8
-        input_df['allow_mmap'] = 0  # TODO: Paste exact notebook logic for allow_mmap
-        input_df['numpy_array_alignment_bytes'] = 0  # TODO: Paste exact notebook logic for numpy_array_alignment_bytes
         if 'input_df' in locals() and input_df is not None and id(input_df) != _initial_df_id:
             input_data = input_df
         elif 'df' in locals() and df is not None and id(df) != _initial_df_id:
